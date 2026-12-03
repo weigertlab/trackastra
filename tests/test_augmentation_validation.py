@@ -1,12 +1,16 @@
 import numpy as np
 import pytest
 
+pytest.importorskip("kornia")
+
 from trackastra.data.augmentations import _filter_points, _rotate, default_augmenter
 
 pytestmark = pytest.mark.train
 
 
-@pytest.mark.parametrize("coords", [np.zeros(3), np.zeros((2, 4)), np.array([[np.nan, 1]])])
+@pytest.mark.parametrize(
+    "coords", [np.zeros(3), np.zeros((2, 4)), np.array([[np.nan, 1]])]
+)
 def test_default_augmenter_rejects_invalid_coordinates(coords):
     with pytest.raises(ValueError, match="coords"):
         default_augmenter(coords)
