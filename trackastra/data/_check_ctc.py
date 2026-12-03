@@ -2,6 +2,7 @@ import logging
 
 import numpy as np
 import pandas as pd
+from pandas.api.types import is_numeric_dtype
 from skimage.measure import label, regionprops_table
 
 logger = logging.getLogger(__name__)
@@ -87,8 +88,8 @@ def _check_ctc(tracks: pd.DataFrame, detections: pd.DataFrame, masks: np.ndarray
                 )
 
     if not detections.empty and (
-        not np.issubdtype(detections["t"].dtype, np.number)
-        or not np.issubdtype(detections["segmentation_id"].dtype, np.number)
+        not is_numeric_dtype(detections["t"])
+        or not is_numeric_dtype(detections["segmentation_id"])
     ):
         raise ValueError("Detection segmentation IDs and time points must be numeric.")
     if not detections.empty and detections[["segmentation_id", "t"]].isna().any().any():
