@@ -4,9 +4,9 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+import tifffile
 
 # from .data import CTCData
-import tifffile
 from tqdm import tqdm
 
 logger = logging.getLogger(__name__)
@@ -27,7 +27,8 @@ def load_tiff_timeseries(
         dtype:
         downscale: Positive integer factors for (time, *spatial dimensions).
             Frames are sampled temporally and pixels are strided spatially; no
-            interpolation is applied, so integer segmentation labels are preserved.
+            interpolation is applied, so integer segmentation labels are
+            preserved.
         start_frame: The first frame to load (inclusive).
         end_frame: The last frame to load (exclusive).
 
@@ -58,8 +59,13 @@ def load_tiff_timeseries(
                 "downscale must contain one positive integer for time and "
                 f"each of the {len(shape)} image dimensions; got {downscale}"
             )
-        if any(not isinstance(factor, (int, np.integer)) or factor < 1 for factor in downscale):
-            raise ValueError(f"downscale factors must be positive integers; got {downscale}")
+        if any(
+            not isinstance(factor, (int, np.integer)) or factor < 1
+            for factor in downscale
+        ):
+            raise ValueError(
+                f"downscale factors must be positive integers; got {downscale}"
+            )
 
     files = files[:: downscale[0]]
     slices = tuple(slice(None, None, factor) for factor in downscale[1:])
