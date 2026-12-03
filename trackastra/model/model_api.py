@@ -297,7 +297,7 @@ class Trackastra:
             nx.DiGraph containing the tracking results.
             np.ndarray of tracked masks of shape (T,(Z),Y,X).
         """
-        if not isinstance(imgs, (np.ndarray, da.Array)) or not isinstance(
+        if not isinstance(imgs, np.ndarray | da.Array) or not isinstance(
             masks, (np.ndarray, da.Array)
         ):
             raise TypeError("imgs and masks must be NumPy arrays or Dask arrays")
