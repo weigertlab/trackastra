@@ -57,11 +57,7 @@ def track_greedy(
                 f"Edge ({source}, {target}) is missing score attribute {edge_attr!r}"
             )
         score = features[edge_attr]
-        if (
-            not np.isscalar(score)
-            or not np.isfinite(score)
-            or not 0 <= score <= 1
-        ):
+        if not np.isscalar(score) or not np.isfinite(score) or not 0 <= score <= 1:
             raise ValueError(
                 f"Edge ({source}, {target}) score must be finite and within [0, 1]"
             )
