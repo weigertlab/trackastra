@@ -103,10 +103,10 @@ def build_graph(
     max_neighbors: int | None = None,
     delta_t=1,
 ) -> nx.DiGraph:
-    if not isinstance(delta_t, int) or isinstance(delta_t, bool) or delta_t < 1:
+    if not isinstance(delta_t, int | np.integer) or isinstance(delta_t, bool) or delta_t < 1:
         raise ValueError("delta_t must be a positive integer")
     if max_neighbors is not None and (
-        not isinstance(max_neighbors, int)
+        not isinstance(max_neighbors, int | np.integer)
         or isinstance(max_neighbors, bool)
         or max_neighbors < 1
     ):
