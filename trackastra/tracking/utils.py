@@ -1,5 +1,5 @@
-from collections import deque
 import logging
+from collections import deque
 from pathlib import Path
 
 import dask.array as da
