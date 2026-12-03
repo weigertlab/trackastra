@@ -309,6 +309,8 @@ class Trackastra:
             )
         if imgs.shape[0] == 0:
             raise ValueError("imgs and masks must contain at least one time point")
+        if any(size == 0 for size in imgs.shape[1:]):
+            raise ValueError("imgs and masks must have non-empty spatial dimensions")
         if masks.dtype.kind not in "iu":
             raise TypeError("masks must use an integer dtype for instance labels")
 
