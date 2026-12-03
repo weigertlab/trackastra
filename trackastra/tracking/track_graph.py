@@ -116,8 +116,8 @@ class TrackGraph(nx.DiGraph):
             t_v = self.nodes[v][self.frame_attribute]
             if not t_u < t_v:
                 raise ValueError(
-                f"Edge ({u}, {v}) does not point forwards in time, but from "
-                f"frame {t_u} to {t_v}"
+                    f"Edge ({u}, {v}) does not point forwards in time, but from "
+                    f"frame {t_u} to {t_v}"
                 )
 
         self._graph_changed = False
