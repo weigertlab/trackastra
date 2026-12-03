@@ -19,10 +19,15 @@ def test_track_graph_remove_edges_from_invalidates_graph_state():
     graph = TrackGraph(frame_attribute="t")
     graph.add_node(1, t=0)
     graph.add_node(2, t=1)
-    graph.add_edge(1, 2)
-    graph.remove_edges_from([(1, 2)])
+    assert graph.get_frames() == (0, 2)
 
-    assert not graph.has_edge(1, 2)
+    graph.add_weighted_edges_from([(2, 1, 0.8)])
+    with pytest.raises(ValueError, match="does not point forwards"):
+        graph.get_frames()
+
+    graph.remove_edges_from([(2, 1)])
+
+    assert not graph.has_edge(2, 1)
     assert graph.get_frames() == (0, 2)
 
 
