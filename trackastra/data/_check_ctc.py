@@ -42,6 +42,10 @@ def _check_ctc(tracks: pd.DataFrame, detections: pd.DataFrame, masks: np.ndarray
         )
     if masks.ndim < 2:
         raise ValueError("Masks must have a time axis and at least one spatial axis.")
+    if masks.shape[0] == 0:
+        if not tracks.empty or not detections.empty:
+            raise ValueError("Tracks and detections must be empty when masks have no frames.")
+        return
 
     if not tracks.empty:
         if tracks["Cell_ID"].isna().any() or (tracks["Cell_ID"] < 1).any():
@@ -82,7 +86,12 @@ def _check_ctc(tracks: pd.DataFrame, detections: pd.DataFrame, masks: np.ndarray
                     f"but parent tracklet with ID {parent_id} only ends at t={parent_end}."
                 )
 
-    if detections[["segmentation_id", "t"]].isna().any().any():
+    if not detections.empty and (
+        not np.issubdtype(detections["t"].dtype, np.number)
+        or not np.issubdtype(detections["segmentation_id"].dtype, np.number)
+    ):
+        raise ValueError("Detection segmentation IDs and time points must be numeric.")
+    if not detections.empty and detections[["segmentation_id", "t"]].isna().any().any():
         raise ValueError("Detection segmentation IDs and time points cannot be missing.")
     if detections.duplicated(["segmentation_id", "t"]).any():
         raise ValueError("Detection segmentation IDs must be unique within each time point.")
