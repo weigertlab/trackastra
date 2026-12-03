@@ -31,7 +31,11 @@ def test_greedy_tracker_respects_one_parent_per_target():
 def test_greedy_tracker_allows_at_most_two_daughters():
     graph = nx.DiGraph()
     graph.add_edges_from(
-        [("a", "b", {"weight": 0.9}), ("a", "c", {"weight": 0.8}), ("a", "d", {"weight": 0.7})]
+        [
+            ("a", "b", {"weight": 0.9}),
+            ("a", "c", {"weight": 0.8}),
+            ("a", "d", {"weight": 0.7}),
+        ]
     )
 
     result = track_greedy(graph, threshold=0.5)
