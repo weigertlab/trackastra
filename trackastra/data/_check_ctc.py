@@ -77,9 +77,7 @@ def _check_ctc(tracks: pd.DataFrame, detections: pd.DataFrame, masks: np.ndarray
                 raise ValueError(f"Parent_ID {parent_id} is not present in tracks.")
             if parent_id == row["Cell_ID"]:
                 raise ValueError(f"Tracklet {row['Cell_ID']} cannot be its own parent.")
-            parent_end = tracks.loc[
-                tracks["Cell_ID"] == parent_id, "End"
-            ].iloc[0]
+            parent_end = tracks.loc[tracks["Cell_ID"] == parent_id, "End"].iloc[0]
             if parent_end >= row["Start"]:
                 raise ValueError(
                     f"Invalid tracklet connection: Daughter tracklet with ID {row['Cell_ID']} "
