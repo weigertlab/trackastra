@@ -73,7 +73,7 @@ def track_greedy(
     edges = edges[:n_eligible]
 
     for edge in tqdm(edges, desc="Greedily matched edges"):
-        node_in, node_out, features = edge
+        node_in, node_out, _ = edge
         # Check whether this edge is a feasible edge to add
         # i.e. no fusing
         if node_out in solution_graph.nodes and solution_graph.in_degree(node_out) > 0:
