@@ -12,7 +12,9 @@ def test_track_greedy_rejects_invalid_threshold():
         track_greedy(nx.DiGraph(), threshold=1.1)
 
 
-@pytest.mark.parametrize("score", [float("nan"), float("inf"), -0.1, 1.1])
+@pytest.mark.parametrize(
+    "score", [float("nan"), float("inf"), -0.1, 1.1, "invalid", True]
+)
 def test_track_greedy_rejects_invalid_edge_scores(score):
     graph = nx.DiGraph()
     graph.add_edge(1, 2, weight=score)
@@ -48,3 +50,9 @@ def test_build_graph_accepts_numpy_integer_parameters():
     graph = build_graph([], delta_t=np.int64(1), max_neighbors=np.int64(2))
 
     assert graph.number_of_nodes() == 0
+
+
+@pytest.mark.parametrize("threshold", ["invalid", True, float("nan")])
+def test_track_greedy_rejects_non_numeric_threshold(threshold):
+    with pytest.raises(ValueError, match="threshold"):
+        track_greedy(nx.DiGraph(), threshold=threshold)
