@@ -1,4 +1,5 @@
 import networkx as nx
+import numpy as np
 import pytest
 
 from trackastra.tracking.tracking import build_graph, track_greedy
