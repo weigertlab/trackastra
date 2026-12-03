@@ -75,3 +75,4 @@ def test_load_tiff_timeseries_rejects_invalid_frame_range(tmp_path):
 
     with pytest.raises(ValueError, match="end_frame"):
         load_tiff_timeseries(tmp_path, start_frame=2, end_frame=1)
+
