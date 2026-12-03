@@ -38,7 +38,6 @@ def test_track_rejects_float_instance_masks():
         model.track(imgs, masks)
 
 
-
 def test_track_rejects_empty_time_axis():
     model = _model()
     imgs = np.zeros((0, 8, 8), dtype=np.float32)
