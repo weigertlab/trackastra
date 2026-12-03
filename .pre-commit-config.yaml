@@ -8,6 +8,6 @@ repos:
     rev: v0.11.10
     hooks:
     - id: ruff-check
-      args: [--fix, --unsafe-fixes, --verbose]
+      args: [--unsafe-fixes, --verbose, --diff]
     - id: ruff-format
-      args: [--preview]
+      args: [--preview, --diff]
