@@ -14,9 +14,12 @@ from kornia.constants import DataKey, Resample
 
 def default_augmenter(coords: np.ndarray):
     # TODO parametrize magnitude of different augmentations
+    coords = np.asarray(coords)
+    if coords.ndim != 2 or coords.shape[1] not in (2, 3):
+        raise ValueError("coords must have shape (N, 2) or (N, 3)")
+    if not np.issubdtype(coords.dtype, np.number) or not np.isfinite(coords).all():
+        raise ValueError("coords must contain only finite numeric values")
     ndim = coords.shape[1]
-
-    assert coords.ndim == 2 and ndim in (2, 3)
 
     # first remove offset
     center = coords.mean(axis=0, keepdims=True)
@@ -52,15 +55,23 @@ def _rotate(
     coords: np.ndarray, phi: float, rot_axis=(-2, -1), center: tuple | None = None
 ):
     """Rotation along the last two dimensions of coords[..,:-2:]."""
+    coords = np.asarray(coords)
+    if coords.ndim != 2 or coords.shape[1] not in (2, 3):
+        raise ValueError("coords must have shape (N, 2) or (N, 3)")
+    if not np.issubdtype(coords.dtype, np.number) or not np.isfinite(coords).all():
+        raise ValueError("coords must contain only finite numeric values")
     ndim = coords.shape[1]
-    assert coords.ndim == 2 and ndim in (2, 3)
 
     if center is None:
         center = (0,) * ndim
 
-    assert len(center) == ndim
-
     center = np.asarray(center)
+    if center.shape != (ndim,) or not np.issubdtype(center.dtype, np.number):
+        raise ValueError(f"center must be a numeric sequence of length {ndim}")
+    if not np.isfinite(center).all():
+        raise ValueError("center must contain only finite values")
+    if len(rot_axis) != 2 or any(axis not in range(ndim) for axis in rot_axis):
+        raise ValueError("rot_axis must contain two valid coordinate-axis indices")
     co, si = np.cos(phi), np.sin(phi)
     Rot = np.eye(ndim)
     Rot[np.ix_(rot_axis, rot_axis)] = np.array(((co, -si), (si, co)))
@@ -74,9 +85,19 @@ def _filter_points(
     points: np.ndarray, shape: tuple[int], origin: tuple[int] | None = None
 ) -> np.ndarray:
     """Returns indices of points that are inside the shape extent and given origin."""
-    ndim = points.shape[-1]
+    points = np.asarray(points)
+    shape = tuple(shape)
+    if points.ndim != 2 or points.shape[1] not in (2, 3):
+        raise ValueError("points must have shape (N, 2) or (N, 3)")
+    if not np.issubdtype(points.dtype, np.number) or not np.isfinite(points).all():
+        raise ValueError("points must contain only finite numeric values")
+    ndim = points.shape[1]
+    if len(shape) != ndim or any(not isinstance(x, (int, np.integer)) or x <= 0 for x in shape):
+        raise ValueError(f"shape must contain {ndim} positive integers")
     if origin is None:
         origin = (0,) * ndim
+    if len(origin) != ndim or not np.isfinite(origin).all():
+        raise ValueError(f"origin must contain {ndim} finite values")
 
     idx = tuple(
         np.logical_and(points[:, i] >= origin[i], points[:, i] < origin[i] + shape[i])
