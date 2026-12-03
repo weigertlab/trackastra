@@ -38,7 +38,13 @@ def track_greedy(
     Returns:
         solution_graph: NetworkX graph of tracks
     """
-    if not np.isfinite(threshold) or not 0 <= threshold <= 1:
+    threshold_value = np.asarray(threshold)
+    if (
+        threshold_value.ndim != 0
+        or threshold_value.dtype.kind not in "iuf"
+        or not np.isfinite(threshold_value).item()
+        or not 0 <= threshold_value.item() <= 1
+    ):
         raise ValueError("threshold must be finite and within [0, 1]")
     if not isinstance(allow_divisions, bool):
         raise ValueError("allow_divisions must be a boolean")
@@ -56,8 +62,13 @@ def track_greedy(
             raise ValueError(
                 f"Edge ({source}, {target}) is missing score attribute {edge_attr!r}"
             )
-        score = features[edge_attr]
-        if not np.isscalar(score) or not np.isfinite(score) or not 0 <= score <= 1:
+        score = np.asarray(features[edge_attr])
+        if (
+            score.ndim != 0
+            or score.dtype.kind not in "iuf"
+            or not np.isfinite(score).item()
+            or not 0 <= score.item() <= 1
+        ):
             raise ValueError(
                 f"Edge ({source}, {target}) score must be finite and within [0, 1]"
             )
