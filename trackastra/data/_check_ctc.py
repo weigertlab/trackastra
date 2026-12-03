@@ -107,9 +107,7 @@ def _check_ctc(tracks: pd.DataFrame, detections: pd.DataFrame, masks: np.ndarray
 
     for t in range(masks.shape[0]):
         track_ids = set(
-            tracks.loc[
-                (tracks["Start"] <= t) & (tracks["End"] >= t), "Cell_ID"
-            ]
+            tracks.loc[(tracks["Start"] <= t) & (tracks["End"] >= t), "Cell_ID"]
         )
         det_ids = set(detections.loc[detections["t"] == t, "segmentation_id"])
         if not track_ids.issubset(det_ids):
