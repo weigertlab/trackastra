@@ -29,3 +29,18 @@ def test_graph_to_napari_tracks_empty_graph_has_stable_shape():
     assert tracks.shape == (0,)
     assert parents == {}
     assert properties == {}
+
+
+
+def test_check_ctc_df_rejects_empty_mask_time_axis():
+    tracks = pd.DataFrame([{"label": 1, "t1": 0, "t2": 0, "parent": 0}])
+    masks = np.zeros((0, 8, 8), dtype=np.uint16)
+
+    assert not _check_ctc_df(tracks, masks)
+
+
+def test_check_ctc_df_rejects_out_of_range_track_frames():
+    tracks = pd.DataFrame([{"label": 1, "t1": 0, "t2": 2, "parent": 0}])
+    masks = np.zeros((2, 8, 8), dtype=np.uint16)
+
+    assert not _check_ctc_df(tracks, masks)
