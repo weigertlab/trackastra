@@ -59,7 +59,9 @@ def test_load_tiff_timeseries_rejects_inconsistent_frame_shapes(tmp_path):
         load_tiff_timeseries(tmp_path)
 
 
-@pytest.mark.parametrize("downscale", [(2,), (1, 2), (1, 2, 0), (1, -1, 1)])
+@pytest.mark.parametrize(
+    "downscale", [(2,), (1, 2), (1, 2, 0), (1, -1, 1)]
+)
 def test_load_tiff_timeseries_rejects_invalid_downscale(tmp_path, downscale):
     _write_frames(tmp_path, [np.zeros((4, 5), dtype=np.uint16)])
 
