@@ -41,3 +41,10 @@ def test_build_graph_rejects_zero_max_distance_for_distance_weights():
 def test_build_graph_rejects_non_positive_delta_t():
     with pytest.raises(ValueError, match="delta_t"):
         build_graph([], delta_t=0)
+
+
+
+def test_build_graph_accepts_numpy_integer_parameters():
+    graph = build_graph([], delta_t=np.int64(1), max_neighbors=np.int64(2))
+
+    assert graph.number_of_nodes() == 0
