@@ -297,6 +297,21 @@ class Trackastra:
             nx.DiGraph containing the tracking results.
             np.ndarray of tracked masks of shape (T,(Z),Y,X).
         """
+        if not isinstance(imgs, (np.ndarray, da.Array)) or not isinstance(
+            masks, (np.ndarray, da.Array)
+        ):
+            raise TypeError("imgs and masks must be NumPy arrays or Dask arrays")
+        if imgs.ndim not in (3, 4) or masks.ndim not in (3, 4):
+            raise ValueError("imgs and masks must have shape (T, Y, X) or (T, Z, Y, X)")
+        if imgs.shape != masks.shape:
+            raise ValueError(
+                f"Image shape {imgs.shape} and mask shape {masks.shape} must match"
+            )
+        if imgs.shape[0] == 0:
+            raise ValueError("imgs and masks must contain at least one time point")
+        if masks.dtype.kind not in "iu":
+            raise TypeError("masks must use an integer dtype for instance labels")
+
         # Pretrained feature extraction requires the trackastra_pretrained_feats package
         feat_type = self.train_args["features"]
         if feat_type == "pretrained_feats" or feat_type == "pretrained_feats_aug":
