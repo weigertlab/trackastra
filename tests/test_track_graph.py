@@ -1,4 +1,3 @@
-import networkx as nx
 import pytest
 
 from trackastra.tracking.track_graph import TrackGraph
@@ -17,12 +16,10 @@ def test_track_graph_add_weighted_edges_from_updates_edges_and_metadata():
 
 
 def test_track_graph_remove_edges_from_invalidates_graph_state():
-    graph = TrackGraph(
-        [(1, 2)],
-        frame_attribute="t",
-    )
+    graph = TrackGraph(frame_attribute="t")
     graph.add_node(1, t=0)
     graph.add_node(2, t=1)
+    graph.add_edge(1, 2)
     graph.remove_edges_from([(1, 2)])
 
     assert not graph.has_edge(1, 2)
