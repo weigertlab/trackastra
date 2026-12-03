@@ -74,7 +74,7 @@ def _rotate(
     if not np.isfinite(center).all():
         raise ValueError("center must contain only finite values")
     if len(rot_axis) != 2 or any(
-        not isinstance(axis, (int, np.integer))
+        not isinstance(axis, int | np.integer)
         or axis < -ndim
         or axis >= ndim
         for axis in rot_axis
@@ -107,7 +107,7 @@ def _filter_points(
         raise ValueError("points must contain only finite numeric values")
     ndim = points.shape[1]
     if len(shape) != ndim or any(
-        not isinstance(x, (int, np.integer)) or x <= 0 for x in shape
+        not isinstance(x, int | np.integer) or x <= 0 for x in shape
     ):
         raise ValueError(f"shape must contain {ndim} positive integers")
     if origin is None:
