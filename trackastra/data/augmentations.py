@@ -73,8 +73,16 @@ def _rotate(
         raise ValueError(f"center must be a numeric sequence of length {ndim}")
     if not np.isfinite(center).all():
         raise ValueError("center must contain only finite values")
-    if len(rot_axis) != 2 or any(axis not in range(ndim) for axis in rot_axis):
+    if len(rot_axis) != 2 or any(
+        not isinstance(axis, (int, np.integer))
+        or axis < -ndim
+        or axis >= ndim
+        for axis in rot_axis
+    ):
         raise ValueError("rot_axis must contain two valid coordinate-axis indices")
+    rot_axis = tuple(axis % ndim for axis in rot_axis)
+    if rot_axis[0] == rot_axis[1]:
+        raise ValueError("rot_axis must contain two distinct coordinate axes")
     co, si = np.cos(phi), np.sin(phi)
     Rot = np.eye(ndim)
     Rot[np.ix_(rot_axis, rot_axis)] = np.array(((co, -si), (si, co)))
