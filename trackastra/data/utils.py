@@ -25,9 +25,11 @@ def load_tiff_timeseries(
     Args:
         folder:
         dtype:
-        downscale: One int for each dimension of the data. Avoids memory overhead.
-        start_frame: The first frame to load.
-        end_frame: The last frame to load.
+        downscale: Positive integer factors for (time, *spatial dimensions).
+            Frames are sampled temporally and pixels are strided spatially; no
+            interpolation is applied, so integer segmentation labels are preserved.
+        start_frame: The first frame to load (inclusive).
+        end_frame: The last frame to load (exclusive).
 
     Returns:
         np.ndarray: The loaded data.
