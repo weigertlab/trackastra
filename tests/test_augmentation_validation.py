@@ -2,7 +2,6 @@ import numpy as np
 import pytest
 
 
-
 def _augmentation_api():
     pytest.importorskip("kornia")
     from trackastra.data.augmentations import (
