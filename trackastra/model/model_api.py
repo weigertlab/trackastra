@@ -302,7 +302,9 @@ class Trackastra:
         ):
             raise TypeError("imgs and masks must be NumPy arrays or Dask arrays")
         if imgs.ndim not in (3, 4) or masks.ndim not in (3, 4):
-            raise ValueError("imgs and masks must have shape (T, Y, X) or (T, Z, Y, X)")
+            raise ValueError(
+                "imgs and masks must have shape (T, Y, X) or (T, Z, Y, X)"
+            )
         if imgs.shape != masks.shape:
             raise ValueError(
                 f"Image shape {imgs.shape} and mask shape {masks.shape} must match"
