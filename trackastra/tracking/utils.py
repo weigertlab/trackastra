@@ -1,5 +1,5 @@
-import logging
 from collections import deque
+import logging
 from pathlib import Path
 
 import dask.array as da
@@ -273,7 +273,11 @@ def _check_ctc_df(df: pd.DataFrame, masks: np.ndarray | da.Array) -> bool:
         return False
     if df[["t1", "t2"]].isna().any().any():
         return False
-    if (df["t1"] < 0).any() or (df["t2"] < df["t1"]).any() or (df["t2"] >= masks.shape[0]).any():
+    if (
+        (df["t1"] < 0).any()
+        or (df["t2"] < df["t1"]).any()
+        or (df["t2"] >= masks.shape[0]).any()
+    ):
         return False
 
     for t in range(df.t1.min(), df.t2.max() + 1):
