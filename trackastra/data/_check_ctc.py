@@ -97,9 +97,7 @@ def _check_ctc(tracks: pd.DataFrame, detections: pd.DataFrame, masks: np.ndarray
                 (tracks["Start"] <= t) & (tracks["End"] >= t), "Cell_ID"
             ]
         )
-        det_ids = set(
-            detections.loc[detections["t"] == t, "segmentation_id"]
-        )
+        det_ids = set(detections.loc[detections["t"] == t, "segmentation_id"])
         if not track_ids.issubset(det_ids):
             raise ValueError(f"Missing IDs in masks at t={t}: {track_ids - det_ids}")
         if not det_ids.issubset(track_ids):
@@ -124,9 +122,9 @@ def _get_node_attributes(masks):
         pd.DataFrame: Dataframe with one detection per row. Columns
             segmentation_id, x, y, z, t
     """
-    data_df = pd.concat([
-        _detections_from_image(masks, idx) for idx in range(masks.shape[0])
-    ]).reset_index(drop=True)
+    data_df = pd.concat(
+        [_detections_from_image(masks, idx) for idx in range(masks.shape[0])]
+    ).reset_index(drop=True)
     data_df = data_df.rename(
         columns={
             "label": "segmentation_id",
