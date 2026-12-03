@@ -57,7 +57,11 @@ def track_greedy(
                 f"Edge ({source}, {target}) is missing score attribute {edge_attr!r}"
             )
         score = features[edge_attr]
-        if not np.isscalar(score) or not np.isfinite(score) or not 0 <= score <= 1:
+        if (
+            not np.isscalar(score)
+            or not np.isfinite(score)
+            or not 0 <= score <= 1
+        ):
             raise ValueError(
                 f"Edge ({source}, {target}) score must be finite and within [0, 1]"
             )
@@ -129,8 +133,14 @@ def build_graph(
         )
 
     if use_distance:
-        if max_distance is None or not np.isfinite(max_distance) or max_distance <= 0:
-            raise ValueError("max_distance must be finite and positive when use_distance=True")
+        if (
+            max_distance is None
+            or not np.isfinite(max_distance)
+            or max_distance <= 0
+        ):
+            raise ValueError(
+                "max_distance must be finite and positive when use_distance=True"
+            )
         weights = None
     if weights:
         weights = {w[0]: w[1] for w in weights}
