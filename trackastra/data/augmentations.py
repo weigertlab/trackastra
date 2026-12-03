@@ -17,7 +17,10 @@ def default_augmenter(coords: np.ndarray):
     coords = np.asarray(coords)
     if coords.ndim != 2 or coords.shape[1] not in (2, 3):
         raise ValueError("coords must have shape (N, 2) or (N, 3)")
-    if not np.issubdtype(coords.dtype, np.number) or not np.isfinite(coords).all():
+    if (
+        not np.issubdtype(coords.dtype, np.number)
+        or not np.isfinite(coords).all()
+    ):
         raise ValueError("coords must contain only finite numeric values")
     ndim = coords.shape[1]
 
@@ -89,10 +92,15 @@ def _filter_points(
     shape = tuple(shape)
     if points.ndim != 2 or points.shape[1] not in (2, 3):
         raise ValueError("points must have shape (N, 2) or (N, 3)")
-    if not np.issubdtype(points.dtype, np.number) or not np.isfinite(points).all():
+    if (
+        not np.issubdtype(points.dtype, np.number)
+        or not np.isfinite(points).all()
+    ):
         raise ValueError("points must contain only finite numeric values")
     ndim = points.shape[1]
-    if len(shape) != ndim or any(not isinstance(x, (int, np.integer)) or x <= 0 for x in shape):
+    if len(shape) != ndim or any(
+        not isinstance(x, (int, np.integer)) or x <= 0 for x in shape
+    ):
         raise ValueError(f"shape must contain {ndim} positive integers")
     if origin is None:
         origin = (0,) * ndim
