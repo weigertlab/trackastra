@@ -4,7 +4,6 @@ from tifffile import imwrite
 
 from trackastra.model import Trackastra
 
-
 pytestmark = pytest.mark.core
 
 
