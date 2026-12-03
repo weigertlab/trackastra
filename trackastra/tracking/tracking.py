@@ -111,10 +111,6 @@ def build_graph(
         or max_neighbors < 1
     ):
         raise ValueError("max_neighbors must be a positive integer or None")
-    if use_distance and (
-        max_distance is None or not np.isfinite(max_distance) or max_distance <= 0
-    ):
-        raise ValueError("max_distance must be finite and positive when use_distance=True")
     logger.info(f"Build candidate graph with {delta_t=}")
     G = nx.DiGraph()
 
@@ -133,6 +129,8 @@ def build_graph(
         )
 
     if use_distance:
+        if max_distance is None or not np.isfinite(max_distance) or max_distance <= 0:
+            raise ValueError("max_distance must be finite and positive when use_distance=True")
         weights = None
     if weights:
         weights = {w[0]: w[1] for w in weights}
@@ -184,12 +182,12 @@ def build_graph(
                     break
                 dist = dists[_i, _j]
                 if max_distance is None or dist <= max_distance:
-                    if weights is None:
-                        if max_distance is None:
-                            raise ValueError(
-                                "max_distance must be provided for distance-based weights"
-                            )
+                    if weights is None and use_distance:
                         G.add_edge(_ni, _nj, weight=1 - dist / max_distance)
+                        neighbors += 1
+                    elif weights is None:
+                        G.add_edge(_ni, _nj, weight=1.0)
+                        neighbors += 1
                         neighbors += 1
                     else:
                         if (_ni, _nj) in weights:
