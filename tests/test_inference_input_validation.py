@@ -36,3 +36,22 @@ def test_track_rejects_float_instance_masks():
 
     with pytest.raises(TypeError, match="integer dtype"):
         model.track(imgs, masks)
+
+
+
+def test_track_rejects_empty_time_axis():
+    model = _model()
+    imgs = np.zeros((0, 8, 8), dtype=np.float32)
+    masks = np.zeros((0, 8, 8), dtype=np.uint16)
+
+    with pytest.raises(ValueError, match="at least one time point"):
+        model.track(imgs, masks)
+
+
+def test_track_rejects_empty_spatial_axis():
+    model = _model()
+    imgs = np.zeros((2, 0, 8), dtype=np.float32)
+    masks = np.zeros((2, 0, 8), dtype=np.uint16)
+
+    with pytest.raises(ValueError, match="non-empty spatial dimensions"):
+        model.track(imgs, masks)
