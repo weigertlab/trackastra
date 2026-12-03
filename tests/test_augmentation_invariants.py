@@ -24,12 +24,8 @@ def test_rotation_preserves_pairwise_distances(ndim):
     coords = np.arange(5 * ndim, dtype=float).reshape(5, ndim)
     rotated = _rotate(coords, 0.37)
 
-    original_distances = np.linalg.norm(
-        coords[:, None] - coords[None, :], axis=-1
-    )
-    rotated_distances = np.linalg.norm(
-        rotated[:, None] - rotated[None, :], axis=-1
-    )
+    original_distances = np.linalg.norm(coords[:, None] - coords[None, :], axis=-1)
+    rotated_distances = np.linalg.norm(rotated[:, None] - rotated[None, :], axis=-1)
     np.testing.assert_allclose(rotated_distances, original_distances, atol=1e-10)
 
 
