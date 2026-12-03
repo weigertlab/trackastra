@@ -44,7 +44,6 @@ def test_build_graph_rejects_non_positive_delta_t():
         build_graph([], delta_t=0)
 
 
-
 def test_build_graph_accepts_numpy_integer_parameters():
     graph = build_graph([], delta_t=np.int64(1), max_neighbors=np.int64(2))
 
