@@ -45,7 +45,9 @@ def _check_ctc(tracks: pd.DataFrame, detections: pd.DataFrame, masks: np.ndarray
         raise ValueError("Masks must have a time axis and at least one spatial axis.")
     if masks.shape[0] == 0:
         if not tracks.empty or not detections.empty:
-            raise ValueError("Tracks and detections must be empty when masks have no frames.")
+            raise ValueError(
+                "Tracks and detections must be empty when masks have no frames."
+            )
         return
 
     if not tracks.empty:
@@ -91,9 +93,13 @@ def _check_ctc(tracks: pd.DataFrame, detections: pd.DataFrame, masks: np.ndarray
     ):
         raise ValueError("Detection segmentation IDs and time points must be numeric.")
     if not detections.empty and detections[["segmentation_id", "t"]].isna().any().any():
-        raise ValueError("Detection segmentation IDs and time points cannot be missing.")
+        raise ValueError(
+            "Detection segmentation IDs and time points cannot be missing."
+        )
     if detections.duplicated(["segmentation_id", "t"]).any():
-        raise ValueError("Detection segmentation IDs must be unique within each time point.")
+        raise ValueError(
+            "Detection segmentation IDs must be unique within each time point."
+        )
     if len(detections) and (
         (detections["t"] < 0).any() or (detections["t"] >= masks.shape[0]).any()
     ):
@@ -130,9 +136,9 @@ def _get_node_attributes(masks):
         pd.DataFrame: Dataframe with one detection per row. Columns
             segmentation_id, x, y, z, t
     """
-    data_df = pd.concat(
-        [_detections_from_image(masks, idx) for idx in range(masks.shape[0])]
-    ).reset_index(drop=True)
+    data_df = pd.concat([
+        _detections_from_image(masks, idx) for idx in range(masks.shape[0])
+    ]).reset_index(drop=True)
     data_df = data_df.rename(
         columns={
             "label": "segmentation_id",
