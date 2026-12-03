@@ -76,3 +76,24 @@ def test_load_tiff_timeseries_rejects_invalid_frame_range(tmp_path):
     with pytest.raises(ValueError, match="end_frame"):
         load_tiff_timeseries(tmp_path, start_frame=2, end_frame=1)
 
+
+
+@pytest.mark.parametrize("start_frame", [1.5, True, "1"])
+def test_load_tiff_timeseries_rejects_non_integer_start_frame(tmp_path, start_frame):
+    _write_frames(tmp_path, [np.zeros((4, 5), dtype=np.uint16)])
+    with pytest.raises(ValueError, match="start_frame"):
+        load_tiff_timeseries(tmp_path, start_frame=start_frame)
+
+
+@pytest.mark.parametrize("end_frame", [1.5, True, "1"])
+def test_load_tiff_timeseries_rejects_non_integer_end_frame(tmp_path, end_frame):
+    _write_frames(tmp_path, [np.zeros((4, 5), dtype=np.uint16)])
+    with pytest.raises(ValueError, match="end_frame"):
+        load_tiff_timeseries(tmp_path, end_frame=end_frame)
+
+
+@pytest.mark.parametrize("downscale", [(True, 1, 1), (1, 1.5, 1), (1, "2", 1)])
+def test_load_tiff_timeseries_rejects_non_integer_downscale(tmp_path, downscale):
+    _write_frames(tmp_path, [np.zeros((4, 5), dtype=np.uint16)])
+    with pytest.raises(ValueError, match="downscale"):
+        load_tiff_timeseries(tmp_path, downscale=downscale)
