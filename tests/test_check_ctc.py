@@ -90,3 +90,31 @@ def test_ctc_rejects_detections_without_tracklets_on_final_frame():
     )
     with pytest.raises(ValueError, match="not represented in tracks file"):
         _check_ctc(tracks, detections, masks)
+
+
+
+def test_ctc_accepts_empty_time_axis():
+    tracks = pd.DataFrame(columns=["Cell_ID", "Start", "End", "Parent_ID"])
+    detections = pd.DataFrame(columns=["segmentation_id", "t"])
+    masks = np.zeros((0, 8, 8), dtype=np.uint16)
+
+    _check_ctc(tracks, detections, masks)
+
+
+def test_ctc_rejects_detections_for_empty_time_axis():
+    tracks = pd.DataFrame(columns=["Cell_ID", "Start", "End", "Parent_ID"])
+    detections = pd.DataFrame({"segmentation_id": [1], "t": [0]})
+    masks = np.zeros((0, 8, 8), dtype=np.uint16)
+
+    with pytest.raises(ValueError, match="must be empty when masks have no frames"):
+        _check_ctc(tracks, detections, masks)
+
+
+def test_ctc_rejects_non_numeric_detection_times():
+    tracks = pd.DataFrame([[1, 0, 0, 0]])
+    detections = pd.DataFrame({"segmentation_id": [1], "t": ["zero"]})
+    masks = np.zeros((1, 8, 8), dtype=np.uint16)
+    masks[:, 1:3, 1:3] = 1
+
+    with pytest.raises(ValueError, match="must be numeric"):
+        _check_ctc(tracks, detections, masks)
