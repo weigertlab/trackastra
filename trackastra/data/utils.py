@@ -37,10 +37,15 @@ def load_tiff_timeseries(
     """
     logger.debug(f"Loading tiffs from {dir} as {dtype}")
     dir = Path(dir)
+    if not isinstance(start_frame, (int, np.integer)) or isinstance(start_frame, bool):
+        raise ValueError("start_frame must be a non-negative integer")
     if start_frame < 0:
         raise ValueError("start_frame must be non-negative")
-    if end_frame is not None and end_frame < start_frame:
-        raise ValueError("end_frame must be greater than or equal to start_frame")
+    if end_frame is not None:
+        if not isinstance(end_frame, (int, np.integer)) or isinstance(end_frame, bool):
+            raise ValueError("end_frame must be an integer or None")
+        if end_frame < start_frame:
+            raise ValueError("end_frame must be greater than or equal to start_frame")
 
     files = sorted([*dir.glob("*.tif"), *dir.glob("*.tiff")])
     files = files[start_frame:end_frame]
@@ -60,7 +65,9 @@ def load_tiff_timeseries(
                 f"each of the {len(shape)} image dimensions; got {downscale}"
             )
         if any(
-            not isinstance(factor, (int, np.integer)) or factor < 1
+            not isinstance(factor, (int, np.integer))
+            or isinstance(factor, bool)
+            or factor < 1
             for factor in downscale
         ):
             raise ValueError(
