@@ -92,7 +92,6 @@ def test_ctc_rejects_detections_without_tracklets_on_final_frame():
         _check_ctc(tracks, detections, masks)
 
 
-
 def test_ctc_accepts_empty_time_axis():
     tracks = pd.DataFrame(columns=["Cell_ID", "Start", "End", "Parent_ID"])
     detections = pd.DataFrame(columns=["segmentation_id", "t"])
