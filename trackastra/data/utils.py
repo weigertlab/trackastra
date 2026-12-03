@@ -32,18 +32,35 @@ def load_tiff_timeseries(
     Returns:
         np.ndarray: The loaded data.
     """
-    # TODO make safe for label arrays
     logger.debug(f"Loading tiffs from {dir} as {dtype}")
-    files = sorted(list(dir.glob("*.tif")) + list(dir.glob("*.tiff")))[
-        start_frame:end_frame
-    ]
+    dir = Path(dir)
+    if start_frame < 0:
+        raise ValueError("start_frame must be non-negative")
+    if end_frame is not None and end_frame < start_frame:
+        raise ValueError("end_frame must be greater than or equal to start_frame")
+
+    files = sorted([*dir.glob("*.tif"), *dir.glob("*.tiff")])
+    files = files[start_frame:end_frame]
+    if not files:
+        raise ValueError(
+            f"No TIFF frames selected from {dir} for [{start_frame}:{end_frame}]"
+        )
+
     shape = tifffile.imread(files[0]).shape
-    if downscale:
-        assert len(downscale) == len(shape)
+    if downscale is None:
+        downscale = (1,) * (len(shape) + 1)
     else:
-        downscale = (1,) * len(shape)
+        downscale = tuple(downscale)
+        if len(downscale) != len(shape) + 1:
+            raise ValueError(
+                "downscale must contain one positive integer for time and "
+                f"each of the {len(shape)} image dimensions; got {downscale}"
+            )
+        if any(not isinstance(factor, (int, np.integer)) or factor < 1 for factor in downscale):
+            raise ValueError(f"downscale factors must be positive integers; got {downscale}")
 
     files = files[:: downscale[0]]
+    slices = tuple(slice(None, None, factor) for factor in downscale[1:])
 
     x = []
     for f in tqdm(
@@ -51,13 +68,15 @@ def load_tiff_timeseries(
         leave=False,
         desc=f"Loading [{start_frame}:{end_frame}:{downscale[0]}]",
     ):
-        _x = tifffile.imread(f)
-        if dtype:
-            _x = _x.astype(dtype)
-        assert _x.shape == shape
-        slices = tuple(slice(None, None, d) for d in downscale[1:])
-        _x = _x[slices]
-        x.append(_x)
+        frame = tifffile.imread(f)
+        if frame.shape != shape:
+            raise ValueError(
+                f"Inconsistent TIFF frame shape in {f}: expected {shape}, "
+                f"got {frame.shape}"
+            )
+        if dtype is not None:
+            frame = frame.astype(dtype, copy=False)
+        x.append(frame[slices])
 
     x = np.stack(x)
     logger.debug(f"Loaded array of shape {x.shape} from {dir}")
