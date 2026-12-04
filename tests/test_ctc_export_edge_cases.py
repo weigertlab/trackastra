@@ -2,7 +2,6 @@ import networkx as nx
 import numpy as np
 import pandas as pd
 import pytest
-
 from trackastra.tracking.utils import (
     _check_ctc_df,
     graph_to_ctc,
