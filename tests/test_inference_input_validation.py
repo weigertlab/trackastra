@@ -1,6 +1,5 @@
 import numpy as np
 import pytest
-
 from trackastra.model.model_api import Trackastra
 
 pytestmark = pytest.mark.core

@@ -298,7 +298,7 @@ class Trackastra:
             np.ndarray of tracked masks of shape (T,(Z),Y,X).
         """
         if not isinstance(imgs, np.ndarray | da.Array) or not isinstance(
-            masks, (np.ndarray, da.Array)
+            masks, np.ndarray | da.Array
         ):
             raise TypeError("imgs and masks must be NumPy arrays or Dask arrays")
         if imgs.ndim not in (3, 4) or masks.ndim not in (3, 4):
