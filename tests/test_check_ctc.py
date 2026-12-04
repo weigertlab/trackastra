@@ -1,7 +1,6 @@
 import numpy as np
 import pandas as pd
 import pytest
-
 from trackastra.data._check_ctc import _check_ctc
 
 pytestmark = pytest.mark.core
