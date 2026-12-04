@@ -114,7 +114,11 @@ def build_graph(
     max_neighbors: int | None = None,
     delta_t=1,
 ) -> nx.DiGraph:
-    if not isinstance(delta_t, int | np.integer) or isinstance(delta_t, bool) or delta_t < 1:
+    if (
+        not isinstance(delta_t, int | np.integer)
+        or isinstance(delta_t, bool)
+        or delta_t < 1
+    ):
         raise ValueError("delta_t must be a positive integer")
     if max_neighbors is not None and (
         not isinstance(max_neighbors, int | np.integer)
@@ -204,7 +208,6 @@ def build_graph(
                         neighbors += 1
                     elif weights is None:
                         G.add_edge(_ni, _nj, weight=1.0)
-                        neighbors += 1
                         neighbors += 1
                     else:
                         if (_ni, _nj) in weights:
