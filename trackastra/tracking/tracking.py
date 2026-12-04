@@ -38,6 +38,16 @@ def track_greedy(
     Returns:
         solution_graph: NetworkX graph of tracks
     """
+    threshold_value = np.asarray(threshold)
+    if (
+        threshold_value.ndim != 0
+        or threshold_value.dtype.kind not in "iuf"
+        or not np.isfinite(threshold_value).item()
+        or not 0 <= threshold_value.item() <= 1
+    ):
+        raise ValueError("threshold must be finite and within [0, 1]")
+    if not isinstance(allow_divisions, bool):
+        raise ValueError("allow_divisions must be a boolean")
     logger.info("Running greedy tracker")
 
     solution_graph = nx.DiGraph()
@@ -46,7 +56,22 @@ def track_greedy(
     # if args.gt_as_dets:
     # solution_graph.add_nodes_from(candidate_graph.nodes(data=True))
 
-    edges = candidate_graph.edges(data=True)
+    edges = list(candidate_graph.edges(data=True))
+    for source, target, features in edges:
+        if edge_attr not in features:
+            raise ValueError(
+                f"Edge ({source}, {target}) is missing score attribute {edge_attr!r}"
+            )
+        score = np.asarray(features[edge_attr])
+        if (
+            score.ndim != 0
+            or score.dtype.kind not in "iuf"
+            or not np.isfinite(score).item()
+            or not 0 <= score.item() <= 1
+        ):
+            raise ValueError(
+                f"Edge ({source}, {target}) score must be finite and within [0, 1]"
+            )
     edges = sorted(
         edges,
         key=lambda edge: edge[2][edge_attr],
@@ -59,10 +84,7 @@ def track_greedy(
     edges = edges[:n_eligible]
 
     for edge in tqdm(edges, desc="Greedily matched edges"):
-        node_in, node_out, features = edge
-        assert features[edge_attr] <= 1.0, (
-            "Edge weights are assumed to be normalized to [0,1]"
-        )
+        node_in, node_out, _ = edge
         # Check whether this edge is a feasible edge to add
         # i.e. no fusing
         if node_out in solution_graph.nodes and solution_graph.in_degree(node_out) > 0:
@@ -92,6 +114,18 @@ def build_graph(
     max_neighbors: int | None = None,
     delta_t=1,
 ) -> nx.DiGraph:
+    if (
+        not isinstance(delta_t, int | np.integer)
+        or isinstance(delta_t, bool)
+        or delta_t < 1
+    ):
+        raise ValueError("delta_t must be a positive integer")
+    if max_neighbors is not None and (
+        not isinstance(max_neighbors, int | np.integer)
+        or isinstance(max_neighbors, bool)
+        or max_neighbors < 1
+    ):
+        raise ValueError("max_neighbors must be a positive integer or None")
     logger.info(f"Build candidate graph with {delta_t=}")
     G = nx.DiGraph()
 
@@ -110,6 +144,10 @@ def build_graph(
         )
 
     if use_distance:
+        if max_distance is None or not np.isfinite(max_distance) or max_distance <= 0:
+            raise ValueError(
+                "max_distance must be finite and positive when use_distance=True"
+            )
         weights = None
     if weights:
         weights = {w[0]: w[1] for w in weights}
@@ -161,8 +199,11 @@ def build_graph(
                     break
                 dist = dists[_i, _j]
                 if max_distance is None or dist <= max_distance:
-                    if weights is None:
+                    if weights is None and use_distance:
                         G.add_edge(_ni, _nj, weight=1 - dist / max_distance)
+                        neighbors += 1
+                    elif weights is None:
+                        G.add_edge(_ni, _nj, weight=1.0)
                         neighbors += 1
                     else:
                         if (_ni, _nj) in weights:
