@@ -3,7 +3,6 @@ from pathlib import Path
 import numpy as np
 import pytest
 import tifffile
-
 from trackastra.data.utils import load_tiff_timeseries
 
 pytestmark = pytest.mark.core
@@ -30,8 +29,7 @@ def test_load_tiff_timeseries_preserves_integer_labels(tmp_path):
 
 def test_load_tiff_timeseries_applies_temporal_and_spatial_downscale(tmp_path):
     frames = [
-        np.arange(6 * 9, dtype=np.uint16).reshape(6, 9) + 100 * t
-        for t in range(4)
+        np.arange(6 * 9, dtype=np.uint16).reshape(6, 9) + 100 * t for t in range(4)
     ]
     _write_frames(tmp_path, frames)
 
