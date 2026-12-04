@@ -1,5 +1,4 @@
 import pytest
-
 from trackastra.tracking.track_graph import TrackGraph
 
 pytestmark = pytest.mark.core
