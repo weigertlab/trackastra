@@ -12,6 +12,7 @@ def _augmentation_api():
 
     return _filter_points, _rotate, default_augmenter
 
+
 pytestmark = pytest.mark.train
 
 

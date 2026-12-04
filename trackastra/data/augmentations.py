@@ -71,9 +71,7 @@ def _rotate(
     if not np.isfinite(center).all():
         raise ValueError("center must contain only finite values")
     if len(rot_axis) != 2 or any(
-        not isinstance(axis, int | np.integer)
-        or axis < -ndim
-        or axis >= ndim
+        not isinstance(axis, int | np.integer) or axis < -ndim or axis >= ndim
         for axis in rot_axis
     ):
         raise ValueError("rot_axis must contain two valid coordinate-axis indices")
