@@ -97,6 +97,10 @@ class TrackGraph(nx.DiGraph):
 
         self._nodes_by_frame = {}
         for node, data in self.nodes(data=True):
+            if self.frame_attribute not in data:
+                raise ValueError(
+                    f"Node {node!r} is missing frame attribute {self.frame_attribute!r}"
+                )
             t = data[self.frame_attribute]
             if t not in self._nodes_by_frame:
                 self._nodes_by_frame[t] = []
@@ -110,10 +114,11 @@ class TrackGraph(nx.DiGraph):
         for u, v in self.edges:
             t_u = self.nodes[u][self.frame_attribute]
             t_v = self.nodes[v][self.frame_attribute]
-            assert t_u < t_v, (
-                f"Edge ({u}, {v}) does not point forwards in time, but from "
-                f"frame {t_u} to {t_v}"
-            )
+            if t_u >= t_v:
+                raise ValueError(
+                    f"Edge ({u}, {v}) does not point forwards in time, but from "
+                    f"frame {t_u} to {t_v}"
+                )
 
         self._graph_changed = False
 
@@ -143,8 +148,12 @@ class TrackGraph(nx.DiGraph):
         super().add_edges_from(ebunch_to_add, **attr)
         self._graph_changed = True
 
-    def add_weighted_edges_From(self, ebunch_to_add):
-        super().add_weighted_edges_From(ebunch_to_add)
+    def add_weighted_edges_from(self, ebunch_to_add, **attr):
+        super().add_weighted_edges_from(ebunch_to_add, **attr)
+        self._graph_changed = True
+
+    def remove_edges_from(self, ebunch):
+        super().remove_edges_from(ebunch)
         self._graph_changed = True
 
     def remove_edge(self, u, v):
