@@ -1,7 +1,6 @@
 import numpy as np
 import pytest
 from tifffile import imwrite
-
 from trackastra.model import Trackastra
 
 pytestmark = pytest.mark.core
@@ -52,4 +51,3 @@ def test_track_from_disk_rejects_multiple_image_channels(tmp_path):
         RuntimeError, match="currently only supports single channel images"
     ):
         model.track_from_disk(image_path, mask_path)
-
