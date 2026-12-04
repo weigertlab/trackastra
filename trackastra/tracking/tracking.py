@@ -144,11 +144,7 @@ def build_graph(
         )
 
     if use_distance:
-        if (
-            max_distance is None
-            or not np.isfinite(max_distance)
-            or max_distance <= 0
-        ):
+        if max_distance is None or not np.isfinite(max_distance) or max_distance <= 0:
             raise ValueError(
                 "max_distance must be finite and positive when use_distance=True"
             )
