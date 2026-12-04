@@ -48,6 +48,8 @@ def test_track_from_disk_rejects_multiple_image_channels(tmp_path):
     imwrite(mask_path, masks)
 
     model, _ = _disk_model()
-    with pytest.raises(RuntimeError, match="currently only supports single channel images"):
+    with pytest.raises(
+        RuntimeError, match="currently only supports single channel images"
+    ):
         model.track_from_disk(image_path, mask_path)
 
