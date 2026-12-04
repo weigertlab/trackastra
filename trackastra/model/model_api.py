@@ -392,11 +392,11 @@ class Trackastra:
             )
 
         if imgs.ndim - 1 == masks.ndim:
-            if imgs.shape[1] == 1:
+            if imgs[1] == 1:
                 logger.info(
                     "Found a channel dimension with a single channel. Removing dim."
                 )
-                imgs = np.squeeze(imgs, axis=1)
+                masks = np.squeeze(masks, 1)
             else:
                 raise RuntimeError(
                     "Trackastra currently only supports single channel images."
